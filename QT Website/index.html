@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiet Theory Group LLC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  /*
+  ══ COLOR HIERARCHY (LOCKED) ══════════════════════════════
+  ORANGE  #fc7f42 → ALL section labels, all buttons, marquee diamonds
+  BLUE    #4B7BF5 → ALL h2 accent words, hero tag line
+  MINT    #44ffbb → NAICS identifiers, card numbers, exp type tags, nav hover
+  CREAM   #E8E4DC → headings, contact email default
+  DIM     #9E9890 → secondary body copy
+  MUTED   #6B6660 → descriptions, fine print
+  ════════════════════════════════════════════════════════
+  */
+  :root {
+    --bg:#080808; --bg2:#0e0e0e; --bg3:#141414;
+    --blue:#4B7BF5; --blue-glow:rgba(75,123,245,0.1);
+    --orange:#fc7f42; --orange-glow:rgba(252,127,66,0.1);
+    --mint:#44ffbb; --mint-glow:rgba(68,255,187,0.08);
+    --text:#E8E4DC; --text-dim:#9E9890; --text-muted:#6B6660;
+    --border:rgba(232,228,220,0.07); --border-dim:rgba(232,228,220,0.04);
+    --card-bg:rgba(255,255,255,0.02);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;font-size:16px;line-height:1.7;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:998;opacity:0.5;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");}
+  @keyframes fadeUp{to{opacity:1;transform:translateY(0);}}
+  @keyframes fadeIn{to{opacity:1;}}
+  @keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  @keyframes scrollPulse{0%,100%{opacity:0.3;}50%{opacity:1;}}
+  @keyframes shimmer{0%{background-position:-200% 0;}100%{background-position:200% 0;}}
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity 0.8s cubic-bezier(0.16,1,0.3,1),transform 0.8s cubic-bezier(0.16,1,0.3,1);}
+  .reveal.visible{opacity:1;transform:translateY(0);}
+  .reveal-scale{opacity:0;transform:scale(0.95);transition:opacity 0.8s cubic-bezier(0.16,1,0.3,1),transform 0.8s cubic-bezier(0.16,1,0.3,1);}
+  .reveal-scale.visible{opacity:1;transform:scale(1);}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:28px 60px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(to bottom,rgba(8,8,8,0.96),transparent);transition:backdrop-filter 0.4s,background 0.4s;}
+  nav.scrolled{backdrop-filter:blur(20px);background:rgba(8,8,8,0.88);border-bottom:1px solid var(--border-dim);}
+  .nav-logo{text-decoration:none;}.nav-logo img{transition:opacity 0.3s;}.nav-logo:hover img{opacity:0.75;}
+  .nav-links{display:flex;gap:40px;list-style:none;}
+  .nav-links a{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-dim);text-decoration:none;transition:color 0.3s;position:relative;}
+  .nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:1px;background:var(--mint);transform:scaleX(0);transition:transform 0.3s;}
+  .nav-links a:hover{color:var(--text);}.nav-links a:hover::after{transform:scaleX(1);}
+  .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;background:none;border:none;}
+  .hamburger span{display:block;width:24px;height:1.5px;background:var(--text-dim);transition:all 0.3s;}
+  .hamburger.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg);}
+  .hamburger.open span:nth-child(2){opacity:0;}
+  .hamburger.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg);}
+  .mobile-menu{display:none;position:fixed;inset:0;background:rgba(8,8,8,0.97);z-index:99;flex-direction:column;justify-content:center;align-items:center;gap:40px;}
+  .mobile-menu.open{display:flex;}
+  .mobile-menu a{font-family:'Syne',sans-serif;font-size:28px;font-weight:700;color:var(--text-dim);text-decoration:none;letter-spacing:0.08em;transition:color 0.3s;}
+  .mobile-menu a:hover{color:var(--orange);}
+
+  /* HERO */
+  .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 60px 100px;position:relative;overflow:hidden;}
+  .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 50% 60% at 65% 35%,rgba(75,123,245,0.04) 0%,transparent 70%);}
+  .hero-img{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=1800&q=80&auto=format&fit=crop&crop=center') center/cover no-repeat;opacity:0.12;filter:grayscale(100%);}
+  /* hero-grid-lines removed */
+  .hero-content{position:relative;z-index:2;max-width:900px;}
+  .naics-badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);padding:8px 16px;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);margin-bottom:40px;opacity:0;animation:fadeIn 0.8s 0.1s forwards;}
+  .naics-badge span{color:var(--mint);}
+  .hero-tag{font-size:11px;letter-spacing:0.25em;text-transform:uppercase;color:var(--orange);margin-bottom:32px;opacity:0;transform:translateY(20px);animation:fadeUp 0.8s 0.2s forwards;display:flex;align-items:center;gap:16px;}
+  .hero-tag::before{content:'';display:block;width:40px;height:1px;background:var(--orange);}
+  h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(52px,7vw,96px);line-height:0.95;letter-spacing:-0.02em;color:var(--text);opacity:0;transform:translateY(30px);animation:fadeUp 0.9s 0.4s forwards;}
+  h1 em{font-style:normal;color:var(--blue);}
+  .hero-sub{margin-top:40px;max-width:480px;font-size:15px;color:var(--text-dim);line-height:1.8;opacity:0;transform:translateY(20px);animation:fadeUp 0.8s 0.65s forwards;}
+  .hero-cta{margin-top:48px;display:flex;gap:20px;align-items:center;opacity:0;transform:translateY(20px);animation:fadeUp 0.8s 0.85s forwards;}
+  .btn-primary{display:inline-block;padding:14px 32px;background:transparent;color:var(--text);font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;text-decoration:none;transition:all 0.3s;position:relative;overflow:hidden;border:1px solid rgba(232,228,220,0.25);}
+  .btn-primary::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.04),transparent);background-size:200% 100%;animation:shimmer 3s infinite;}
+  .btn-primary:hover{border-color:var(--orange);color:var(--orange);transform:translateY(-2px);box-shadow:0 0 20px rgba(252,127,66,0.12);}
+  .btn-ghost{display:inline-flex;align-items:center;gap:10px;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-dim);text-decoration:none;transition:color 0.3s;}
+  .btn-ghost::after{content:'→';transition:transform 0.3s;}
+  /* ORANGE on hover */
+  .btn-ghost:hover{color:var(--orange);}.btn-ghost:hover::after{transform:translateX(4px);}
+  .hero-stats{position:absolute;right:60px;bottom:60px;display:flex;flex-direction:column;gap:28px;z-index:2;opacity:0;animation:fadeIn 1s 1.2s forwards;align-items:flex-end;}
+  .hero-stats::before{content:"";position:absolute;right:calc(100% + 20px);top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,var(--mint) 30%,var(--mint) 70%,transparent);opacity:0;animation:fadeIn 0.8s 1.8s forwards;}
+  .stat{text-align:right;border-right:1px solid var(--border);padding-right:24px;}
+  .stat-num{font-family:'Syne',sans-serif;font-size:28px;font-weight:700;color:var(--text);line-height:1;}
+  .stat-label{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);margin-top:4px;}
+  .scroll-line{display:none;}
+
+  nav,section.hero,.about,.experience,.contact,footer,.marquee-wrap{overflow-x:hidden;}
+  .marquee-wrap{border-top:1px solid var(--border-dim);border-bottom:1px solid var(--border-dim);padding:18px 0;overflow:hidden;background:var(--bg2);}
+  .marquee-track{display:flex;animation:marquee 30s linear infinite;white-space:nowrap;}
+  .marquee-item{font-family:'Syne',sans-serif;font-size:11px;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);padding:0 40px;display:flex;align-items:center;gap:40px;}
+  .marquee-item::after{content:'◆';color:var(--orange);font-size:6px;}
+
+  /* SECTIONS */
+  section{padding:120px 60px;}
+  .section-label{font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--orange);margin-bottom:60px;display:flex;align-items:center;gap:16px;}
+  .section-label::before{content:'';display:block;width:24px;height:1px;background:var(--orange);}
+  h2{font-family:'Syne',sans-serif;font-weight:700;font-size:clamp(36px,4vw,56px);line-height:1.05;letter-spacing:-0.02em;color:var(--text);}
+  h2 em{font-style:normal;color:var(--blue);}
+
+  /* ABOUT */
+  .about{background:var(--bg2);position:relative;overflow:hidden;}
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;position:relative;z-index:2;}
+  .about-text p{color:var(--text-dim);font-size:15px;margin-top:24px;line-height:1.9;}
+  .about-photo-right{position:relative;height:520px;overflow:hidden;}
+  .about-photo-right img{width:100%;height:100%;object-fit:cover;object-position:center 20%;filter:grayscale(20%);transition:filter 0.6s,transform 0.6s;display:block;}
+  .about-photo-right:hover img{filter:grayscale(0%);transform:scale(1.02);}
+  .about-photo-right::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--orange);z-index:2;}
+  .about-photo-right::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 60%,var(--bg2) 100%);pointer-events:none;}
+
+  /* SERVICES */
+  #services{position:relative;overflow:hidden;}
+
+  /* Services diagram SVG container */
+  .svc-diagram-wrap{position:relative;width:100%;margin:60px 0 80px;display:flex;justify-content:center;}
+  .svc-diagram-wrap svg{width:100%;max-width:900px;height:auto;}
+
+  /* NAICS group list below diagram */
+  .svc-naics-list{display:grid;grid-template-columns:1fr 1fr;gap:0 80px;margin-top:0;position:relative;z-index:2;}
+  .svc-naics-group{padding:40px 0;border-top:1px solid var(--border-dim);}
+  .svc-naics-code{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.25em;color:var(--mint);margin-bottom:32px;display:flex;align-items:center;gap:12px;}
+  .svc-naics-code::before{content:'';display:block;width:20px;height:1px;background:var(--mint);}
+  .svc-item{margin-bottom:28px;}
+  .svc-item-name{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px;}
+  .svc-item-desc{font-size:13px;color:var(--text-muted);line-height:1.8;}
+
+  /* EXPERIENCE */
+  .experience{background:var(--bg2);position:relative;overflow:hidden;}
+  .exp-header{display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:start;margin-bottom:80px;}
+  .exp-header p{color:var(--text-dim);font-size:15px;line-height:1.9;}
+  /* EXP CARDS */
+  .exp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;position:relative;z-index:2;}
+  .exp-grid-solo{display:flex;justify-content:center;margin-top:20px;position:relative;z-index:2;}
+  .exp-grid-solo .exp-card{width:calc(50% - 10px);}
+  .exp-card{background:var(--card-bg);border:1px solid var(--border-dim);padding:36px 32px;position:relative;overflow:hidden;transition:all 0.5s cubic-bezier(0.16,1,0.3,1);}
+  .exp-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:0;background:var(--orange);transition:height 0.5s cubic-bezier(0.16,1,0.3,1);}
+  .exp-card::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,var(--orange-glow),transparent 70%);opacity:0;transition:opacity 0.5s;}
+  .exp-card:hover{border-color:rgba(252,127,66,0.2);transform:translateY(-4px);box-shadow:0 20px 60px rgba(0,0,0,0.3);}
+  .exp-card:hover::before{height:100%;}.exp-card:hover::after{opacity:1;}
+  .exp-card{position:relative;}
+  .exp-card-logo{position:absolute;top:28px;right:28px;width:100px;height:52px;display:flex;align-items:center;justify-content:flex-end;}
+  .exp-card-logo img{max-height:52px;max-width:100px;width:auto;object-fit:contain;opacity:0.9;transition:opacity 0.3s;}
+  .exp-card:hover .exp-card-logo img{opacity:1;}
+  .exp-card-body{padding-right:120px;}font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--mint);margin-bottom:20px;position:relative;z-index:1;}
+  .exp-card-agency{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--text);line-height:1.3;margin-bottom:8px;position:relative;z-index:1;}
+  .exp-card-dept{font-size:13px;color:var(--text-muted);line-height:1.5;margin-bottom:20px;position:relative;z-index:1;}
+  .exp-card-tags{display:flex;flex-wrap:wrap;gap:6px;position:relative;z-index:1;}
+  .exp-tag{font-size:10px;letter-spacing:0.08em;color:var(--text-dim);border:1px solid var(--border-dim);padding:4px 10px;transition:all 0.3s;}
+  .exp-card:hover .exp-tag{border-color:rgba(252,127,66,0.15);}
+  /* Full bleed photo at bottom of experience */
+  .exp-photo-bottom{position:relative;width:100%;height:280px;overflow:hidden;margin-top:60px;}
+  .exp-photo-bottom img{width:100%;height:100%;object-fit:cover;object-position:center 40%;filter:grayscale(25%);display:block;}
+  .exp-photo-bottom::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--blue);z-index:2;}
+  .exp-photo-bottom::after{content:'';position:absolute;inset:0;background:linear-gradient(to right,var(--bg2) 0%,transparent 25%,transparent 75%,var(--bg2) 100%),linear-gradient(to bottom,transparent 50%,var(--bg2) 100%);pointer-events:none;}
+
+  /* CONTACT */
+  .contact{min-height:60vh;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;text-align:center;align-items:center;padding-bottom:80px;}
+  .contact-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(75,123,245,0.04) 0%,transparent 70%);}
+  .contact h2{font-size:clamp(48px,6vw,80px);position:relative;z-index:1;}
+  .contact p{color:var(--text-muted);font-size:14px;margin-top:20px;position:relative;z-index:1;letter-spacing:0.05em;}
+  .contact-email{margin-top:48px;position:relative;z-index:1;}
+  .contact-email a{font-family:'Syne',sans-serif;font-size:clamp(18px,2.5vw,28px);font-weight:600;color:var(--text);text-decoration:none;letter-spacing:0.05em;border-bottom:1px solid rgba(232,228,220,0.2);padding-bottom:4px;transition:border-color 0.3s,color 0.3s;}
+  .contact-email a:hover{color:var(--orange);border-color:var(--orange);}
+
+  /* FOOTER */
+  footer{padding:40px 60px;border-top:1px solid var(--border-dim);display:flex;justify-content:space-between;align-items:center;}
+  footer p{font-size:11px;color:var(--text-muted);letter-spacing:0.1em;}
+
+  /* MOBILE */
+  @media(max-width:768px){
+    .svc-naics-list div[style*="grid-template-columns:repeat(3"]{grid-template-columns:1fr!important;}
+    nav{padding:20px;}.nav-links{display:none;}.hamburger{display:flex;}.hero{padding:0 20px 60px;}.hero-stats{display:none;}
+    h1{font-size:clamp(36px,10vw,52px);}.hero-sub{font-size:14px;max-width:100%;}
+    .hero-cta{flex-direction:column;align-items:flex-start;gap:16px;}
+    section{padding:60px 20px;}.about-grid{grid-template-columns:1fr;}
+    .svc-naics-list{grid-template-columns:1fr;}
+    .exp-header{grid-template-columns:1fr;gap:30px;}
+    .svc-diagram{display:none;} .exp-grid{grid-template-columns:1fr;} .exp-grid-solo .exp-card{width:100%;} .svc-cards-grid{grid-template-columns:1fr!important;}
+    h2{font-size:clamp(28px,7vw,40px);}.contact h2{font-size:clamp(32px,8vw,48px);}
+    footer{flex-direction:column;gap:16px;text-align:center;}.scroll-line{display:none;}
+  }
+  @media(max-width:1024px) and (min-width:769px){
+    .exp-grid{grid-template-columns:repeat(2,1fr);}
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="#" class="nav-logo"><img src="QT_LOGO_FULL_LIGHT.svg" alt="Quiet Theory" height="45"></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" class="mobile-link">About</a>
+  <a href="#services" class="mobile-link">Services</a>
+  <a href="#experience" class="mobile-link">Experience</a>
+  <a href="#contact" class="mobile-link">Contact</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-img"></div>
+
+  <div class="hero-content">
+    <div class="naics-badge">NAICS <span>541611 · 541511 · 541512</span> &nbsp;·&nbsp; Atlanta, GA &nbsp;·&nbsp; Federal + State/Local</div>
+    <div class="hero-tag">Proposal Coordination · Compliance · Web Design</div>
+    <h1>Compliance.<br>Precision.<br><em>Delivered.</em></h1>
+
+    <div class="hero-cta">
+      <a href="#contact" class="btn-primary">Work With Us</a>
+      <a href="#services" class="btn-ghost">View Services</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">5+</div><div class="stat-label">Gov. Agencies</div></div>
+    <div class="stat"><div class="stat-num">541611</div><div class="stat-label">Primary NAICS</div></div>
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Compliance Focus</div></div>
+    <div style="border-top:1px solid var(--border-dim);padding-top:20px;text-align:right;">
+      <div style="font-family:'Syne',sans-serif;font-size:9px;font-weight:700;letter-spacing:0.2em;color:var(--mint);text-transform:uppercase;margin-bottom:4px;">SAM Registered</div>
+      <div style="font-family:'Syne',sans-serif;font-size:10px;color:var(--text-muted);">UEI: QWU4YJLQPQ95 · CAGE: 19SE1</div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">Proposal Coordination</div>
+    <div class="marquee-item">Compliance Verification</div>
+    <div class="marquee-item">Submission Management</div>
+    <div class="marquee-item">Solicitation Analysis</div>
+    <div class="marquee-item">Web Design &amp; Development</div>
+    <div class="marquee-item">Post-Award Documentation</div>
+    <div class="marquee-item">Compliance Matrix Development</div>
+    <div class="marquee-item">Stakeholder Outreach</div>
+    <div class="marquee-item">Deliverable Tracking</div>
+    <div class="marquee-item">Proposal Coordination</div>
+    <div class="marquee-item">Compliance Verification</div>
+    <div class="marquee-item">Submission Management</div>
+    <div class="marquee-item">Solicitation Analysis</div>
+    <div class="marquee-item">Web Design &amp; Development</div>
+    <div class="marquee-item">Post-Award Documentation</div>
+    <div class="marquee-item">Compliance Matrix Development</div>
+    <div class="marquee-item">Stakeholder Outreach</div>
+    <div class="marquee-item">Deliverable Tracking</div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <!-- Subtle ghost diamond tile BG -->
+  <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+    <g fill="none" stroke="#E8E4DC" stroke-width="0.5" opacity="0.035">
+      <polygon points="1100,0 1200,100 1100,200 1000,100"/>
+      <polygon points="1150,50 1250,150 1150,250 1050,150"/>
+      <polygon points="1050,50 1150,150 1050,250 950,150"/>
+      <polygon points="1100,100 1200,200 1100,300 1000,200"/>
+      <polygon points="1150,150 1250,250 1150,350 1050,250"/>
+      <polygon points="1050,150 1150,250 1050,350 950,250"/>
+      <polygon points="1100,200 1200,300 1100,400 1000,300"/>
+      <polygon points="1150,250 1250,350 1150,450 1050,350"/>
+      <polygon points="50,400 150,500 50,600 -50,500"/>
+      <polygon points="100,450 200,550 100,650 0,550"/>
+      <polygon points="0,350 100,450 0,550 -100,450"/>
+    </g>
+  </svg>
+
+  <div class="about-grid">
+    <div class="about-text">
+      <div class="section-label reveal">About</div>
+      <h2 class="reveal">Rigorous by design.<br><span style="color:var(--blue)">Accountable</span> <em>by default.</em></h2>
+      <p class="reveal" style="color:var(--text-dim);font-size:15px;margin-top:24px;line-height:1.9;">Government contracting is where capable firms get eliminated — not on merit, but on execution. Proposals get disqualified on technicalities. Deliverables slip. Digital presence doesn't meet agency standards. The opportunity is there, but the infrastructure to capture it often isn't.</p>
+      <p class="reveal" style="color:var(--text-dim);font-size:15px;margin-top:16px;line-height:1.9;">We built Quiet Theory to close the gap between qualified and awarded. Compliance is the baseline. Precision is the edge. Every engagement is executed with structured methodology and zero margin for error. Be it a proposal package or a government web presence, we own every step.</p>
+
+    </div>
+    <!-- Photo right -->
+    <div class="about-photo-right reveal">
+      <img src="/morgan_photo.png" alt="Morgan G. Franklin" style="object-position:center 15%;">
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" style="position:relative;overflow:hidden;">
+  <div style="position:absolute;inset:0;z-index:0;">
+    <img src="https://images.unsplash.com/photo-1568992688065-536aad8a12f6?w=1800&q=70&auto=format&fit=crop&crop=center" style="width:100%;height:100%;object-fit:cover;opacity:0.13;" alt=""/>
+  </div>
+  <div class="section-label reveal" style="position:relative;z-index:2;">Services</div>
+  <h2 class="reveal" style="position:relative;z-index:2;">What we <em>deliver.</em></h2>
+
+  <!-- DIAGRAM: fully responsive, scales with window -->
+  <div class="reveal" style="position:relative;z-index:2;margin:60px 0 0;width:100%;">
+    <div style="width:100%;">
+    <svg viewBox="0 0 1200 660" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
+      <defs>
+        <linearGradient id="sog" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fc7f42" stop-opacity="0.28"/><stop offset="100%" stop-color="#fc7f42" stop-opacity="0.05"/>
+        </linearGradient>
+        <linearGradient id="sbg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#4B7BF5" stop-opacity="0.28"/><stop offset="100%" stop-color="#4B7BF5" stop-opacity="0.05"/>
+        </linearGradient>
+        <linearGradient id="smg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#44ffbb" stop-opacity="0.22"/><stop offset="100%" stop-color="#44ffbb" stop-opacity="0.04"/>
+        </linearGradient>
+        <clipPath id="clip-orange">
+          <polygon points="600,160 770,330 600,500 430,330"/>
+        </clipPath>
+        <clipPath id="clip-mint">
+          <polygon points="970,220 1080,330 970,440 860,330"/>
+        </clipPath>
+      </defs>
+
+      <!-- 
+        Layout:
+        Blue:   cx=230  cy=330  r=110   left diamond
+        Orange: cx=600  cy=330  r=170   center diamond (biggest)
+        Mint:   cx=970  cy=330  r=110   right diamond
+        
+        Branch labels: all placed FAR from diamond edges with generous spacing
+        All text centered above or below its endpoint circle
+      -->
+
+      <!-- ═══ BLUE: CONTRACT SUPPORT cx=230 cy=330 r=110 ═══ -->
+      <polygon points="230,220 340,330 230,440 120,330" fill="url(#sbg)" stroke="#4B7BF5" stroke-width="1.5"/>
+      <polygon points="230,244 316,328 230,412 144,328" fill="none" stroke="#4B7BF5" stroke-width="0.65" opacity="0.20"/>
+      <polygon points="230,270 272,326 230,386 188,326" fill="none" stroke="#4B7BF5" stroke-width="0.38" opacity="0.12"/>
+      <line x1="230" y1="220" x2="340" y2="330" stroke="#4B7BF5" stroke-width="2.0" opacity="0.46"/>
+      <text x="230" y="316" text-anchor="middle" font-family="Syne,sans-serif" font-size="14" font-weight="700" fill="#4B7BF5" letter-spacing="2">CONTRACT</text>
+      <text x="230" y="334" text-anchor="middle" font-family="Syne,sans-serif" font-size="14" font-weight="700" fill="#4B7BF5" letter-spacing="2">SUPPORT</text>
+
+      <!-- 05: line goes up-left to circle at (130,195), well outside diamond top-left corner (230,220) -->
+      <line x1="158" y1="268" x2="130" y2="195" stroke="#4B7BF5" stroke-width="0.9" opacity="0.40" stroke-dasharray="5,5"/>
+      <circle cx="130" cy="195" r="4" fill="none" stroke="#4B7BF5" stroke-width="1" opacity="0.6"/>
+      <text x="130" y="180" text-anchor="middle" font-family="Syne,sans-serif" font-size="9" font-weight="700" fill="#E8E4DC" letter-spacing="0.5">05</text>
+      <text x="130" y="166" text-anchor="middle" font-family="Syne,sans-serif" font-size="13" font-weight="700" fill="#4B7BF5">Post-Award Coordination</text>
+
+      <!-- 06: line goes straight left to circle at (76,330), outside left point (120,330) -->
+      <line x1="120" y1="330" x2="76" y2="330" stroke="#4B7BF5" stroke-width="0.9" opacity="0.40" stroke-dasharray="5,5"/>
+      <circle cx="76" cy="330" r="4" fill="none" stroke="#4B7BF5" stroke-width="1" opacity="0.6"/>
+      <text x="76" y="315" text-anchor="middle" font-family="Syne,sans-serif" font-size="9" font-weight="700" fill="#E8E4DC" letter-spacing="0.5">06</text>
+      <text x="76" y="301" text-anchor="middle" font-family="Syne,sans-serif" font-size="13" font-weight="700" fill="#4B7BF5">Deliverable Tracking</text>
+
+      <!-- ═══ MINT: WEB & DIGITAL cx=970 cy=330 r=110 ═══ -->
+      <polygon points="970,220 1080,330 970,440 860,330" fill="url(#smg)" stroke="#44ffbb" stroke-width="1.4"/>
+      <polygon points="970,244 1056,328 970,412 884,328" fill="none" stroke="#44ffbb" stroke-width="0.65" opacity="0.20"/>
+      <polygon points="970,270 1012,326 970,386 928,326" fill="none" stroke="#44ffbb" stroke-width="0.38" opacity="0.12"/>
+      <line x1="970" y1="220" x2="1080" y2="330" stroke="#44ffbb" stroke-width="1.9" opacity="0.40"/>
+      <text x="970" y="316" text-anchor="middle" font-family="Syne,sans-serif" font-size="14" font-weight="700" fill="#44ffbb" letter-spacing="2">WEB &amp;</text>
+      <text x="970" y="334" text-anchor="middle" font-family="Syne,sans-serif" font-size="14" font-weight="700" fill="#44ffbb" letter-spacing="2">DIGITAL</text>
+
+      <!-- 07: line goes up-right to circle at (1070,195) -->
+      <line x1="1042" y1="268" x2="1070" y2="195" stroke="#44ffbb" stroke-width="0.9" opacity="0.40" stroke-dasharray="5,5"/>
+      <circle cx="1070" cy="195" r="4" fill="none" stroke="#44ffbb" stroke-width="1" opacity="0.6"/>
+      <text x="1070" y="180" text-anchor="middle" font-family="Syne,sans-serif" font-size="9" font-weight="700" fill="#E8E4DC" letter-spacing="0.5">07</text>
+      <text x="1070" y="166" text-anchor="middle" font-family="Syne,sans-serif" font-size="13" font-weight="700" fill="#44ffbb">Web Design &amp; Dev</text>
+
+      <!-- 08: line goes straight right to circle at (1124,330) -->
+      <line x1="1080" y1="330" x2="1124" y2="330" stroke="#44ffbb" stroke-width="0.9" opacity="0.40" stroke-dasharray="5,5"/>
+      <circle cx="1124" cy="330" r="4" fill="none" stroke="#44ffbb" stroke-width="1" opacity="0.6"/>
+      <text x="1124" y="315" text-anchor="middle" font-family="Syne,sans-serif" font-size="9" font-weight="700" fill="#E8E4DC" letter-spacing="0.5">08</text>
+      <text x="1124" y="301" text-anchor="middle" font-family="Syne,sans-serif" font-size="13" font-weight="700" fill="#44ffbb">Gov. Web Presence</text>
+
+      <!-- ═══ ORANGE: PROPOSAL MANAGEMENT cx=600 cy=330 r=170 — on top ═══ -->
+      <polygon points="600,160 770,330 600,500 430,330" fill="url(#sog)" stroke="#fc7f42" stroke-width="1.6"/>
+      <polygon points="600,186 744,330 600,474 456,330" fill="none" stroke="#fc7f42" stroke-width="0.7" opacity="0.20"/>
+      <polygon points="600,214 716,330 600,446 484,330" fill="none" stroke="#fc7f42" stroke-width="0.45" opacity="0.13"/>
+      <polygon points="600,244 686,330 600,416 514,330" fill="none" stroke="#fc7f42" stroke-width="0.28" opacity="0.09"/>
+      <line x1="600" y1="160" x2="770" y2="330" stroke="#fc7f42" stroke-width="2.2" opacity="0.48"/>
+      <text x="600" y="314" text-anchor="middle" font-family="Syne,sans-serif" font-size="17" font-weight="700" fill="#fc7f42" letter-spacing="3">PROPOSAL</text>
+      <text x="600" y="336" text-anchor="middle" font-family="Syne,sans-serif" font-size="17" font-weight="700" fill="#fc7f42" letter-spacing="3">MANAGEMENT</text>
+
+      <!-- 01: upper-left — circle at (430,195), well clear of diamond top-left corner (430,330) — actually the left point is at 430,330. Top-left face goes from (600,160) to (430,330). Midpoint ~515,245. Circle at 470,170 is safely above. -->
+      <line x1="516" y1="246" x2="470" y2="170" stroke="#fc7f42" stroke-width="0.9" opacity="0.40" stroke-dasharray="5,5"/>
+      <circle cx="470" cy="170" r="4" fill="none" stroke="#fc7f42" stroke-width="1" opacity="0.6"/>
+      <text x="470" y="155" text-anchor="middle" font-family="Syne,sans-serif" font-size="9" font-weight="700" fill="#E8E4DC" letter-spacing="0.5">01</text>
+      <text x="470" y="141" text-anchor="middle" font-family="Syne,sans-serif" font-size="13" font-weight="700" fill="#fc7f42">Proposal Coordination</text>
+
+      <!-- 02: straight up — circle at (600,78), well above top point (600,160) -->
+      <line x1="600" y1="160" x2="600" y2="78" stroke="#fc7f42" stroke-width="0.9" opacity="0.40" stroke-dasharray="5,5"/>
+      <circle cx="600" cy="78" r="4" fill="none" stroke="#fc7f42" stroke-width="1" opacity="0.6"/>
+      <text x="600" y="64" text-anchor="middle" font-family="Syne,sans-serif" font-size="9" font-weight="700" fill="#E8E4DC" letter-spacing="0.5">02</text>
+      <text x="600" y="50" text-anchor="middle" font-family="Syne,sans-serif" font-size="13" font-weight="700" fill="#fc7f42">Solicitation Analysis</text>
+
+      <!-- 03: upper-right — circle at (730,170), mirror of 01 -->
+      <line x1="684" y1="246" x2="730" y2="170" stroke="#fc7f42" stroke-width="0.9" opacity="0.40" stroke-dasharray="5,5"/>
+      <circle cx="730" cy="170" r="4" fill="none" stroke="#fc7f42" stroke-width="1" opacity="0.6"/>
+      <text x="730" y="155" text-anchor="middle" font-family="Syne,sans-serif" font-size="9" font-weight="700" fill="#E8E4DC" letter-spacing="0.5">03</text>
+      <text x="730" y="141" text-anchor="middle" font-family="Syne,sans-serif" font-size="13" font-weight="700" fill="#fc7f42">Compliance Verification</text>
+
+      <!-- 04: straight down — circle at (600,578), well below bottom point (600,500) -->
+      <line x1="600" y1="500" x2="600" y2="578" stroke="#fc7f42" stroke-width="0.9" opacity="0.40" stroke-dasharray="5,5"/>
+      <circle cx="600" cy="578" r="4" fill="none" stroke="#fc7f42" stroke-width="1" opacity="0.6"/>
+      <text x="600" y="596" text-anchor="middle" font-family="Syne,sans-serif" font-size="9" font-weight="700" fill="#E8E4DC" letter-spacing="0.5">04</text>
+      <text x="600" y="612" text-anchor="middle" font-family="Syne,sans-serif" font-size="13" font-weight="700" fill="#fc7f42">Submission Management</text>
+
+      <!-- Subtle connectors between diamonds -->
+      <line x1="338" y1="330" x2="432" y2="330" stroke="#E8E4DC" stroke-width="0.5" opacity="0.07" stroke-dasharray="3,8"/>
+      <line x1="768" y1="330" x2="862" y2="330" stroke="#E8E4DC" stroke-width="0.5" opacity="0.05" stroke-dasharray="3,8"/>
+    </svg>
+    </div>
+  </div>
+
+  <!-- SERVICE CARDS with hover descriptions -->
+  <style>
+    .svc-card{position:relative;border:1px solid;padding:0;overflow:hidden;cursor:default;transition:all 0.35s cubic-bezier(0.16,1,0.3,1);}
+    .svc-card-top{padding:18px 20px;display:flex;align-items:baseline;gap:12px;transition:padding 0.35s;}
+    .svc-card-desc{max-height:0;overflow:hidden;opacity:0;padding:0 20px;font-size:12px;line-height:1.75;color:var(--text-muted);transition:max-height 0.45s cubic-bezier(0.16,1,0.3,1),opacity 0.35s,padding 0.35s;}
+    .svc-card:hover .svc-card-desc{max-height:120px;opacity:1;padding:0 20px 18px;}
+    .svc-card.orange{border-color:rgba(252,127,66,0.2);background:rgba(252,127,66,0.04);}
+    .svc-card.orange:hover{border-color:rgba(252,127,66,0.45);background:rgba(252,127,66,0.08);}
+    .svc-card.blue{border-color:rgba(75,123,245,0.2);background:rgba(75,123,245,0.04);}
+    .svc-card.blue:hover{border-color:rgba(75,123,245,0.45);background:rgba(75,123,245,0.08);}
+    .svc-card.mint{border-color:rgba(68,255,187,0.2);background:rgba(68,255,187,0.03);}
+    .svc-card.mint:hover{border-color:rgba(68,255,187,0.45);background:rgba(68,255,187,0.07);}
+    .svc-card.ghost-o{border-color:rgba(252,127,66,0.06);background:transparent;}
+    .svc-card.ghost-b{border-color:rgba(75,123,245,0.06);background:transparent;}
+    .svc-card.ghost-m{border-color:rgba(68,255,187,0.06);background:transparent;}
+    .svc-row-label{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+    .svc-row-label span:first-child{display:block;width:12px;height:1px;opacity:0.6;}
+    .svc-row-label span:last-child{font-family:'Syne',sans-serif;font-size:9px;font-weight:700;letter-spacing:0.28em;text-transform:uppercase;opacity:0.7;}
+  </style>
+  <div class="reveal" style="margin-top:48px;display:flex;flex-direction:column;gap:12px;">
+
+    <!-- BLUE: Contract Support (05–06) -->
+    <div class="svc-row-label"><span style="background:#4B7BF5;"></span><span style="color:#4B7BF5;">Contract Support</span></div>
+    <div class="svc-cards-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;">
+      <div class="svc-card blue">
+        <div class="svc-card-top"><span style="font-family:'Syne',sans-serif;font-size:9px;font-weight:700;color:#4B7BF5;opacity:0.6;flex-shrink:0;">05</span><span style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#E8E4DC;letter-spacing:0.04em;">Post-Award Coordination</span></div>
+        <div class="svc-card-desc">Deliverable tracking, reporting coordination, and contract documentation management throughout the period of performance.</div>
+      </div>
+      <div class="svc-card blue">
+        <div class="svc-card-top"><span style="font-family:'Syne',sans-serif;font-size:9px;font-weight:700;color:#4B7BF5;opacity:0.6;flex-shrink:0;">06</span><span style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#E8E4DC;letter-spacing:0.04em;">Deliverable Tracking</span></div>
+        <div class="svc-card-desc">Systematic monitoring of milestones, submission windows, and performance period requirements. Nothing slips.</div>
+      </div>
+      <div class="svc-card ghost-b"></div>
+      <div class="svc-card ghost-b"></div>
+    </div>
+
+    <!-- ORANGE: Proposal Management (01–04) -->
+    <div class="svc-row-label"><span style="background:#fc7f42;"></span><span style="color:#fc7f42;">Proposal Management</span></div>
+    <div class="svc-cards-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;">
+      <div class="svc-card orange">
+        <div class="svc-card-top"><span style="font-family:'Syne',sans-serif;font-size:9px;font-weight:700;color:#fc7f42;opacity:0.6;flex-shrink:0;">01</span><span style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#E8E4DC;letter-spacing:0.04em;">Proposal Coordination</span></div>
+        <div class="svc-card-desc">End-to-end assembly of compliant proposal packages — section organization, formatting, and QC prior to submission.</div>
+      </div>
+      <div class="svc-card orange">
+        <div class="svc-card-top"><span style="font-family:'Syne',sans-serif;font-size:9px;font-weight:700;color:#fc7f42;opacity:0.6;flex-shrink:0;">02</span><span style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#E8E4DC;letter-spacing:0.04em;">Solicitation Analysis</span></div>
+        <div class="svc-card-desc">Detailed review of RFPs and RFQs. Requirement extraction, evaluation criteria mapping, and compliance checklist development.</div>
+      </div>
+      <div class="svc-card orange">
+        <div class="svc-card-top"><span style="font-family:'Syne',sans-serif;font-size:9px;font-weight:700;color:#fc7f42;opacity:0.6;flex-shrink:0;">03</span><span style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#E8E4DC;letter-spacing:0.04em;">Compliance Verification</span></div>
+        <div class="svc-card-desc">Line-by-line compliance matrix. Every requirement verified against the final package before delivery — no exceptions.</div>
+      </div>
+      <div class="svc-card orange">
+        <div class="svc-card-top"><span style="font-family:'Syne',sans-serif;font-size:9px;font-weight:700;color:#fc7f42;opacity:0.6;flex-shrink:0;">04</span><span style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#E8E4DC;letter-spacing:0.04em;">Submission Management</span></div>
+        <div class="svc-card-desc">Deadline tracking, portal navigation, and delivery confirmation. Full documentation retained through award.</div>
+      </div>
+    </div>
+
+    <!-- MINT: Web & Digital (07–08) -->
+    <div class="svc-row-label"><span style="background:#44ffbb;"></span><span style="color:#44ffbb;">Web &amp; Digital</span></div>
+    <div class="svc-cards-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+      <div class="svc-card mint">
+        <div class="svc-card-top"><span style="font-family:'Syne',sans-serif;font-size:9px;font-weight:700;color:#44ffbb;opacity:0.6;flex-shrink:0;">07</span><span style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#E8E4DC;letter-spacing:0.04em;">Web Design &amp; Dev</span></div>
+        <div class="svc-card-desc">Full-service design and development for government-ready web presences, program sites, and digital communications.</div>
+      </div>
+      <div class="svc-card mint">
+        <div class="svc-card-top"><span style="font-family:'Syne',sans-serif;font-size:9px;font-weight:700;color:#44ffbb;opacity:0.6;flex-shrink:0;">08</span><span style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#E8E4DC;letter-spacing:0.04em;">Gov. Web Presence</span></div>
+        <div class="svc-card-desc">Purpose-built platforms aligned to agency communication standards. Section 508-aware, accessible, clean delivery.</div>
+      </div>
+      <div class="svc-card ghost-m"></div>
+      <div class="svc-card ghost-m"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="experience" id="experience" style="position:relative;overflow:hidden;">
+  <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice">
+    <polygon points="600,0 900,300 600,600 300,300" fill="none" stroke="#E8E4DC" stroke-width="0.7" opacity="0.04"/>
+    <polygon points="600,60 840,300 600,540 360,300" fill="none" stroke="#E8E4DC" stroke-width="0.4" opacity="0.025"/>
+    <polygon points="-100,0 200,300 -100,600 -400,300" fill="none" stroke="#fc7f42" stroke-width="0.7" opacity="0.04"/>
+    <polygon points="1300,0 1600,300 1300,600 1000,300" fill="none" stroke="#4B7BF5" stroke-width="0.7" opacity="0.04"/>
+    
+  </svg>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:start;margin-bottom:80px;">
+    <div>
+      <div class="section-label reveal">Experience</div>
+      <h2 class="reveal">Real agencies.<br><em>Documented results.</em></h2>
+    </div>
+    <p class="reveal" style="color:var(--text-dim);font-size:15px;line-height:1.9;margin-top:70px;">Direct, documented experience supporting proposal development and post-award contract execution across federal, county, and municipal government — spanning five agencies from 2016 to 2018 via Campbell &amp; Company Communications.</p>
+  </div>
+
+  <div class="exp-grid">
+    <div class="exp-card reveal" style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px;">
+      <div style="flex:1;position:relative;z-index:1;">
+        <div class="exp-card-type">Federal</div>
+        <div class="exp-card-agency">National Institutes of Health</div>
+        <div class="exp-card-dept">Office of Research on Women's Health</div>
+        <div class="exp-card-tags"><span class="exp-tag">Proposal Development</span><span class="exp-tag">Compliance</span><span class="exp-tag">SAM Submission</span></div>
+      </div>
+      <div style="flex-shrink:0;width:110px;display:flex;align-items:center;justify-content:flex-end;align-self:center;position:relative;z-index:1;">
+        <img src="/nih.jpg" alt="NIH" style="max-width:110px;max-height:60px;width:auto;height:auto;object-fit:contain;opacity:0.9;">
+      </div>
+    </div>
+    <div class="exp-card reveal" style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px;">
+      <div style="flex:1;position:relative;z-index:1;">
+        <div class="exp-card-type">Federal</div>
+        <div class="exp-card-agency">U.S. Dept. of Housing &amp; Urban Development</div>
+        <div class="exp-card-dept">Office of Lead Hazard Control and Healthy Homes</div>
+        <div class="exp-card-tags"><span class="exp-tag">Event Logistics</span><span class="exp-tag">Material Mgmt</span><span class="exp-tag">Post-Award</span></div>
+      </div>
+      <div style="flex-shrink:0;width:110px;display:flex;align-items:center;justify-content:flex-end;align-self:center;position:relative;z-index:1;">
+        <img src="/HUD.png" alt="HUD" style="max-width:110px;max-height:60px;width:auto;height:auto;object-fit:contain;opacity:0.9;">
+      </div>
+    </div>
+    <div class="exp-card reveal" style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px;">
+      <div style="flex:1;position:relative;z-index:1;">
+        <div class="exp-card-type">Municipal</div>
+        <div class="exp-card-agency">DC Office of the Tenant Advocate</div>
+        <div class="exp-card-dept">Municipal Government — Washington, D.C.</div>
+        <div class="exp-card-tags"><span class="exp-tag">Community Events</span><span class="exp-tag">Program Coord.</span></div>
+      </div>
+      <div style="flex-shrink:0;width:110px;display:flex;align-items:center;justify-content:flex-end;align-self:center;position:relative;z-index:1;">
+        <img src="/OTA.png" alt="DC Office of the Tenant Advocate" style="max-width:110px;max-height:60px;width:auto;height:auto;object-fit:contain;opacity:0.9;">
+      </div>
+    </div>
+    <div class="exp-card reveal" style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px;">
+      <div style="flex:1;position:relative;z-index:1;">
+        <div class="exp-card-type">County</div>
+        <div class="exp-card-agency">Fairfax County TB Task Force</div>
+        <div class="exp-card-dept">County Government — Fairfax, Virginia</div>
+        <div class="exp-card-tags"><span class="exp-tag">Full Lifecycle</span><span class="exp-tag">Stakeholder Research</span><span class="exp-tag">Campaign Design</span></div>
+      </div>
+      <div style="flex-shrink:0;width:110px;display:flex;align-items:center;justify-content:flex-end;align-self:center;position:relative;z-index:1;">
+        <img src="/FAIRFAX.png" alt="Fairfax County" style="max-width:110px;max-height:60px;width:auto;height:auto;object-fit:contain;opacity:0.9;">
+      </div>
+    </div>
+  </div>
+  <div class="exp-grid-solo">
+    <div class="exp-card reveal" style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px;">
+      <div style="flex:1;position:relative;z-index:1;">
+        <div class="exp-card-type">Municipal</div>
+        <div class="exp-card-agency">DC Public Library</div>
+        <div class="exp-card-dept">Municipal Government — Washington, D.C.</div>
+        <div class="exp-card-tags"><span class="exp-tag">Technical Writing</span><span class="exp-tag">Proposal Support</span></div>
+      </div>
+      <div style="flex-shrink:0;width:110px;display:flex;align-items:center;justify-content:flex-end;align-self:center;position:relative;z-index:1;">
+        <img src="/DCPL.png" alt="DC Public Library" style="max-width:110px;max-height:60px;width:auto;height:auto;object-fit:contain;opacity:0.9;">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-bg"></div>
+  <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice">
+    <polygon points="600,0 900,300 600,600 300,300" fill="none" stroke="#E8E4DC" stroke-width="0.7" opacity="0.04"/>
+    <polygon points="600,60 840,300 600,540 360,300" fill="none" stroke="#E8E4DC" stroke-width="0.4" opacity="0.025"/>
+    <polygon points="-100,0 200,300 -100,600 -400,300" fill="none" stroke="#fc7f42" stroke-width="0.7" opacity="0.04"/>
+    <polygon points="1300,0 1600,300 1300,600 1000,300" fill="none" stroke="#4B7BF5" stroke-width="0.7" opacity="0.04"/>
+    
+  </svg>
+
+  <div class="section-label reveal" style="position:relative;z-index:1;">Contact</div>
+  <h2 class="reveal" style="position:relative;z-index:1;">Ready to <em>work.</em></h2>
+
+  <!-- Contact form -->
+  <form class="reveal" action="mailto:hello@quiettheorygroup.com" method="post" enctype="text/plain"
+        style="margin-top:48px;width:100%;max-width:560px;position:relative;z-index:1;text-align:left;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+      <div>
+        <label style="font-family:'Syne',sans-serif;font-size:9px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);display:block;margin-bottom:8px;">Name</label>
+        <input type="text" name="name" required placeholder="Full name"
+          style="width:100%;background:rgba(232,228,220,0.04);border:1px solid rgba(232,228,220,0.12);color:var(--text);padding:12px 16px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.3s;box-sizing:border-box;"
+          onfocus="this.style.borderColor='rgba(252,127,66,0.4)'" onblur="this.style.borderColor='rgba(232,228,220,0.12)'">
+      </div>
+      <div>
+        <label style="font-family:'Syne',sans-serif;font-size:9px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);display:block;margin-bottom:8px;">Organization</label>
+        <input type="text" name="organization" placeholder="Agency or company"
+          style="width:100%;background:rgba(232,228,220,0.04);border:1px solid rgba(232,228,220,0.12);color:var(--text);padding:12px 16px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.3s;box-sizing:border-box;"
+          onfocus="this.style.borderColor='rgba(252,127,66,0.4)'" onblur="this.style.borderColor='rgba(232,228,220,0.12)'">
+      </div>
+    </div>
+    <div style="margin-bottom:16px;">
+      <label style="font-family:'Syne',sans-serif;font-size:9px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);display:block;margin-bottom:8px;">Email</label>
+      <input type="email" name="email" required placeholder="your@email.com"
+        style="width:100%;background:rgba(232,228,220,0.04);border:1px solid rgba(232,228,220,0.12);color:var(--text);padding:12px 16px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.3s;box-sizing:border-box;"
+        onfocus="this.style.borderColor='rgba(252,127,66,0.4)'" onblur="this.style.borderColor='rgba(232,228,220,0.12)'">
+    </div>
+    <div style="margin-bottom:16px;">
+      <label style="font-family:'Syne',sans-serif;font-size:9px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);display:block;margin-bottom:8px;">Inquiry Type</label>
+      <select name="type"
+        style="width:100%;background:rgba(14,13,11,0.95);border:1px solid rgba(232,228,220,0.12);color:var(--text-muted);padding:12px 16px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.3s;box-sizing:border-box;appearance:none;"
+        onfocus="this.style.borderColor='rgba(252,127,66,0.4)'" onblur="this.style.borderColor='rgba(232,228,220,0.12)'">
+        <option value="">Select inquiry type</option>
+        <option value="subcontracting">Subcontracting / Teaming</option>
+        <option value="direct">Direct Contract Inquiry</option>
+        <option value="capstatement">Capability Statement Request</option>
+        <option value="webdesign">Web Design Services</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <div style="margin-bottom:24px;">
+      <label style="font-family:'Syne',sans-serif;font-size:9px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);display:block;margin-bottom:8px;">Message</label>
+      <textarea name="message" rows="4" placeholder="Brief description of your inquiry"
+        style="width:100%;background:rgba(232,228,220,0.04);border:1px solid rgba(232,228,220,0.12);color:var(--text);padding:12px 16px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.3s;box-sizing:border-box;resize:vertical;"
+        onfocus="this.style.borderColor='rgba(252,127,66,0.4)'" onblur="this.style.borderColor='rgba(232,228,220,0.12)'"></textarea>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:20px;">
+      <button type="submit" class="btn-primary" style="cursor:pointer;background:transparent;width:100%;text-align:center;">Send Inquiry →</button>
+      <p style="font-size:12px;color:var(--text-muted);letter-spacing:0.05em;margin:0;">Or email us directly at <a href="/cdn-cgi/l/email-protection#1b737e7777745b6a6e727e6f6f737e7469627c69746e6b35787476" style="color:var(--text);text-decoration:none;border-bottom:1px solid rgba(232,228,220,0.25);padding-bottom:1px;transition:color 0.3s;" onmouseover="this.style.color='#fc7f42'" onmouseout="this.style.color='var(--text)'"><span class="__cf_email__" data-cfemail="761e131a1a193607031f1302021e1319040f11041903065815191b">[email&#160;protected]</span></a></p>
+    </div>
+  </form>
+</section>
+
+<footer>
+  <p>© 2026 Quiet Theory Group LLC &nbsp;·&nbsp; Atlanta, GA &nbsp;·&nbsp; NAICS 541611 · 541511 · 541512 &nbsp;·&nbsp; WOSB</p>
+  <div><img src="QT_LOGO_FULL_LIGHT.svg" alt="Quiet Theory" height="20"></div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 60));
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+    document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+  });
+  document.querySelectorAll('.mobile-link').forEach(link => {
+    link.addEventListener('click', () => {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+  });
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const delay = entry.target.dataset.delay || 0;
+        setTimeout(() => entry.target.classList.add('visible'), delay);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+  document.querySelectorAll('.reveal, .reveal-scale').forEach((el) => {
+    const siblings = el.parentElement.querySelectorAll('.reveal, .reveal-scale');
+    el.dataset.delay = Array.from(siblings).indexOf(el) * 100;
+    observer.observe(el);
+  });
+</script>
+</body>
+</html><!-- EXPERIENCE -->
+<section class="experience" id="experience" style="position:relative;overflow:hidden;">
+  <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+    <g fill="none" stroke="#E8E4DC" stroke-width="0.5" opacity="0.03">
+      <polygon points="1200,400 1350,550 1200,700 1050,550"/>
+      <polygon points="1100,300 1250,450 1100,600 950,450"/>
+      <polygon points="0,100 100,200 0,300 -100,200"/>
+    </g>
+  </svg>
+
+  <div class="exp-header">
+    <div>
+      <div class="section-label reveal">Experience</div>
+      <h2 class="reveal">Real agencies.<br><em>Documented results.</em></h2>
+    </div>
+    <div>
+      <p class="reveal">Our principal brings direct experience supporting proposal development and post-award contract execution across federal, county, and municipal government — documented, hands-on engagement spanning five agencies.</p>
+    </div>
+  </div>
+
+  <!-- HORIZONTAL CARD LIST — single column, all 5 stacked -->
+  <div style="position:relative;z-index:2;">
+
+    <div class="exp-row reveal">
+      <div class="exp-row-type">Federal</div>
+      <div class="exp-row-main">
+        <div class="exp-row-agency">National Institutes of Health</div>
+        <div class="exp-row-dept">Office of Research on Women's Health</div>
+      </div>
+      <div class="exp-row-tags"><span class="exp-tag">Proposal Development</span><span class="exp-tag">Compliance</span><span class="exp-tag">SAM Submission</span></div>
+    </div>
+
+    <div class="exp-row reveal">
+      <div class="exp-row-type">Federal</div>
+      <div class="exp-row-main">
+        <div class="exp-row-agency">U.S. Dept. of Housing &amp; Urban Development</div>
+        <div class="exp-row-dept">Office of Lead Hazard Control and Healthy Homes</div>
+      </div>
+      <div class="exp-row-tags"><span class="exp-tag">Event Logistics</span><span class="exp-tag">Material Mgmt</span><span class="exp-tag">Post-Award</span></div>
+    </div>
+
+    <div class="exp-row reveal">
+      <div class="exp-row-type">Municipal</div>
+      <div class="exp-row-main">
+        <div class="exp-row-agency">DC Office of the Tenant Advocate</div>
+        <div class="exp-row-dept">Municipal Government — Washington, D.C.</div>
+      </div>
+      <div class="exp-row-tags"><span class="exp-tag">Community Events</span><span class="exp-tag">Program Coord.</span></div>
+    </div>
+
+    <div class="exp-row reveal">
+      <div class="exp-row-type">County</div>
+      <div class="exp-row-main">
+        <div class="exp-row-agency">Fairfax County TB Task Force</div>
+        <div class="exp-row-dept">County Government — Fairfax, Virginia</div>
+      </div>
+      <div class="exp-row-tags"><span class="exp-tag">Full Lifecycle</span><span class="exp-tag">Stakeholder Research</span><span class="exp-tag">Campaign Design</span></div>
+    </div>
+
+    <div class="exp-row reveal">
+      <div class="exp-row-type">Municipal</div>
+      <div class="exp-row-main">
+        <div class="exp-row-agency">DC Public Library</div>
+        <div class="exp-row-dept">Municipal Government — Washington, D.C.</div>
+      </div>
+      <div class="exp-row-tags"><span class="exp-tag">Technical Writing</span><span class="exp-tag">Proposal Support</span></div>
+    </div>
+
+  </div>
+
+  <!-- Full-bleed photo bottom -->
+  <div class="exp-photo-bottom reveal">
+    <img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?w=1800&q=80&auto=format&fit=crop&crop=center" alt="Government professionals">
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-bg"></div>
+  <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice">
+    <polygon points="600,0 900,300 600,600 300,300" fill="none" stroke="#E8E4DC" stroke-width="0.7" opacity="0.04"/>
+    <polygon points="600,60 840,300 600,540 360,300" fill="none" stroke="#E8E4DC" stroke-width="0.4" opacity="0.025"/>
+    <polygon points="-100,0 200,300 -100,600 -400,300" fill="none" stroke="#fc7f42" stroke-width="0.7" opacity="0.04"/>
+    <polygon points="1300,0 1600,300 1300,600 1000,300" fill="none" stroke="#4B7BF5" stroke-width="0.7" opacity="0.04"/>
+    
+  </svg>
+
+  <div class="section-label reveal" style="position:relative;z-index:1;">Contact</div>
+  <h2 class="reveal" style="position:relative;z-index:1;">Ready to <em>work.</em></h2>
+
+  <!-- Contact form -->
+  <form class="reveal" action="mailto:hello@quiettheorygroup.com" method="post" enctype="text/plain"
+        style="margin-top:48px;width:100%;max-width:560px;position:relative;z-index:1;text-align:left;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+      <div>
+        <label style="font-family:'Syne',sans-serif;font-size:9px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);display:block;margin-bottom:8px;">Name</label>
+        <input type="text" name="name" required placeholder="Full name"
+          style="width:100%;background:rgba(232,228,220,0.04);border:1px solid rgba(232,228,220,0.12);color:var(--text);padding:12px 16px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.3s;box-sizing:border-box;"
+          onfocus="this.style.borderColor='rgba(252,127,66,0.4)'" onblur="this.style.borderColor='rgba(232,228,220,0.12)'">
+      </div>
+      <div>
+        <label style="font-family:'Syne',sans-serif;font-size:9px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);display:block;margin-bottom:8px;">Organization</label>
+        <input type="text" name="organization" placeholder="Agency or company"
+          style="width:100%;background:rgba(232,228,220,0.04);border:1px solid rgba(232,228,220,0.12);color:var(--text);padding:12px 16px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.3s;box-sizing:border-box;"
+          onfocus="this.style.borderColor='rgba(252,127,66,0.4)'" onblur="this.style.borderColor='rgba(232,228,220,0.12)'">
+      </div>
+    </div>
+    <div style="margin-bottom:16px;">
+      <label style="font-family:'Syne',sans-serif;font-size:9px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);display:block;margin-bottom:8px;">Email</label>
+      <input type="email" name="email" required placeholder="your@email.com"
+        style="width:100%;background:rgba(232,228,220,0.04);border:1px solid rgba(232,228,220,0.12);color:var(--text);padding:12px 16px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.3s;box-sizing:border-box;"
+        onfocus="this.style.borderColor='rgba(252,127,66,0.4)'" onblur="this.style.borderColor='rgba(232,228,220,0.12)'">
+    </div>
+    <div style="margin-bottom:16px;">
+      <label style="font-family:'Syne',sans-serif;font-size:9px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);display:block;margin-bottom:8px;">Inquiry Type</label>
+      <select name="type"
+        style="width:100%;background:rgba(14,13,11,0.95);border:1px solid rgba(232,228,220,0.12);color:var(--text-muted);padding:12px 16px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.3s;box-sizing:border-box;appearance:none;"
+        onfocus="this.style.borderColor='rgba(252,127,66,0.4)'" onblur="this.style.borderColor='rgba(232,228,220,0.12)'">
+        <option value="">Select inquiry type</option>
+        <option value="subcontracting">Subcontracting / Teaming</option>
+        <option value="direct">Direct Contract Inquiry</option>
+        <option value="capstatement">Capability Statement Request</option>
+        <option value="webdesign">Web Design Services</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <div style="margin-bottom:24px;">
+      <label style="font-family:'Syne',sans-serif;font-size:9px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);display:block;margin-bottom:8px;">Message</label>
+      <textarea name="message" rows="4" placeholder="Brief description of your inquiry"
+        style="width:100%;background:rgba(232,228,220,0.04);border:1px solid rgba(232,228,220,0.12);color:var(--text);padding:12px 16px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.3s;box-sizing:border-box;resize:vertical;"
+        onfocus="this.style.borderColor='rgba(252,127,66,0.4)'" onblur="this.style.borderColor='rgba(232,228,220,0.12)'"></textarea>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:20px;">
+      <button type="submit" class="btn-primary" style="cursor:pointer;background:transparent;width:100%;text-align:center;">Send Inquiry →</button>
+      <p style="font-size:12px;color:var(--text-muted);letter-spacing:0.05em;margin:0;">Or email us directly at <a href="/cdn-cgi/l/email-protection#432b262f2f2c0332362a2637372b262c313a24312c36336d202c2e" style="color:var(--text);text-decoration:none;border-bottom:1px solid rgba(232,228,220,0.25);padding-bottom:1px;transition:color 0.3s;" onmouseover="this.style.color='#fc7f42'" onmouseout="this.style.color='var(--text)'"><span class="__cf_email__" data-cfemail="056d6069696a4574706c6071716d606a777c62776a70752b666a68">[email&#160;protected]</span></a></p>
+    </div>
+  </form>
+</section>
+
+<footer>
+  <p>© 2026 Quiet Theory Group LLC &nbsp;·&nbsp; Atlanta, GA &nbsp;·&nbsp; NAICS 541611 · 541511 · 541512 &nbsp;·&nbsp; WOSB</p>
+  <div><img src="QT_LOGO_FULL_LIGHT.svg" alt="Quiet Theory" height="20"></div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 60));
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+    document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+  });
+  document.querySelectorAll('.mobile-link').forEach(link => {
+    link.addEventListener('click', () => {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+  });
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry =>
